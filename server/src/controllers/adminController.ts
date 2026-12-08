@@ -1,3 +1,6 @@
+import { isDatabaseConnected } from '../config/db.js';
+import { UserModel } from '../models/User.js';
+import { DonorProfileModel } from '../models/DonorProfile.js';
 import { Response } from 'express';
 import { z } from 'zod';
 import { AuthRequest } from '../middleware/auth.js';
@@ -31,8 +34,9 @@ export const AdminEditProfileSchema = z.object({
 });
 
 export async function getAdminOverview(req: AuthRequest, res: Response): Promise<void> {
-  const usersCount = dataStore.users.length;
-  const donorsCount = dataStore.donorProfiles.length;
+  const dbConnected = isDatabaseConnected();
+  const usersCount = dbConnected ? await UserModel.countDocuments() : dataStore.users.length;
+  const donorsCount = dbConnected ? await DonorProfileModel.countDocuments() : dataStore.donorProfiles.length;
   const requestsCount = dataStore.bloodRequests.length;
   const institutionsCount = dataStore.institutions.length;
   const pendingInstitutions = dataStore.institutionRequests.filter(i => i.status === 'pending_review').length;
@@ -40,9 +44,29 @@ export async function getAdminOverview(req: AuthRequest, res: Response): Promise
   const totalContactReveals = dataStore.contactAccessLogs.length;
   const blockedUsersCount = dataStore.users.filter(u => u.accountStatus !== 'active' || !u.isActive).length;
 
+  const bloodGroupDistribution = dbConnected ? await DonorProfileModel.aggregate([
+    { $group: { _id: '$bloodGroup', count: { $sum: 1 } } },
+    { $project: { _id: 0, group: '$_id', count: 1 } },
+    { $sort: { group: 1 } }
+  ]) : [];
+  const registrationTrend: { label: string; value: number }[] = [];
+  if (dbConnected) {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1)));
+    const counts = await UserModel.aggregate([
+      { $match: { createdAt: { $gte: months[0], $lt: now } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } }, count: { $sum: 1 } } }
+    ]);
+    const countByMonth = new Map<string, number>(counts.map(row => [String(row._id), Number(row.count)]));
+    for (const month of months) {
+      registrationTrend.push({ label: month.toLocaleDateString('bn-BD', { month: 'short', year: 'numeric', timeZone: 'UTC' }), value: countByMonth.get(month.toISOString().slice(0, 7)) ?? 0 });
+    }
+  }
   res.json({
     success: true,
     stats: {
+      bloodGroupDistribution,
+      registrationTrend,
       usersCount,
       donorsCount,
       requestsCount,

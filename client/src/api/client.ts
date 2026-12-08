@@ -28,18 +28,6 @@ async function fetchWithAuth(url: string, options: RequestInit = {}) {
 
 export const api = {
   // Auth
-  requestOtp: (phone: string, purpose = 'registration') =>
-    fetchWithAuth('/auth/request-otp', {
-      method: 'POST',
-      body: JSON.stringify({ phone, purpose }),
-    }),
-
-  verifyOtp: (phone: string, otp: string, purpose = 'registration') =>
-    fetchWithAuth('/auth/verify-otp', {
-      method: 'POST',
-      body: JSON.stringify({ phone, otp, purpose }),
-    }),
-
   register: (payload: any) =>
     fetchWithAuth('/auth/register', {
       method: 'POST',

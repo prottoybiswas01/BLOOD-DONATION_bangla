@@ -16,7 +16,6 @@ async function bootstrap() {
     console.log(`🚀 সার্ভার চালু রয়েছে: http://localhost:${port}`);
     console.log(`📡 API বেস পাথ: http://localhost:${port}/api/v1`);
     console.log(`🔒 এনভায়রনমেন্ট: ${ENV.NODE_ENV}`);
-    console.log(`📱 SMS প্রোভাইডার: ${ENV.SMS_PROVIDER}`);
     console.log(`======================================================\n`);
   });
 }

@@ -8,51 +8,28 @@ after(async () => {
   await mongoose.disconnect();
 });
 
-test('1. App Version Metadata: Endpoint returns verified standalone release details', async () => {
+test('Android release metadata and SMS OTP routes are unavailable', async () => {
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
-  const address = server.address() as any;
-  const port = address.port;
+  const port = (server.address() as { port: number }).port;
+  const baseUrl = `http://127.0.0.1:${port}/api/v1`;
 
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/v1/app/version`);
-    assert.equal(res.status, 200);
-    const data: any = await res.json();
-
-    assert.equal(data.success, true);
-    assert.equal(data.packageName, 'org.bloodbd.app');
-    assert.equal(data.versionCode, 1);
-    assert.equal(data.latestVersion, '1.0.0');
-    assert.equal(data.fileSizeMb, 60.0);
-    assert.equal(data.fileSizeBytes, 62911392);
-    assert.equal(data.sha256Checksum, '3f4066c1ed0e29fa244c04bf597eb91bf3b653e785e73ff2b590d2aa23910ca2');
-    assert.equal(data.downloadUrl, 'https://github.com/prottoybiswas01/BLOOD-DONATION_bangla/releases/download/v1.0.0/blood-donation-bangla.apk');
-    assert.equal(data.directDownloadPath, '/downloads/blood-donation-bangla.apk');
+    const responses = await Promise.all([
+      fetch(`${baseUrl}/app/version`),
+      fetch(`${baseUrl}/app/latest`),
+      fetch(`${baseUrl}/auth/request-otp`, { method: 'POST' }),
+      fetch(`${baseUrl}/auth/verify-otp`, { method: 'POST' }),
+    ]);
+    for (const response of responses) {
+      assert.equal(response.status, 404, response.url);
+    }
   } finally {
     server.close();
   }
 });
 
-test('2. Dual Platform API Aliases: /app/latest responds identically to /app/version', async () => {
-  const server = http.createServer(app);
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  const address = server.address() as any;
-  const port = address.port;
-
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/v1/app/latest`);
-    assert.equal(res.status, 200);
-    const data: any = await res.json();
-
-    assert.equal(data.success, true);
-    assert.equal(data.packageName, 'org.bloodbd.app');
-    assert.equal(data.versionCode, 1);
-  } finally {
-    server.close();
-  }
-});
-
-test('3. Public Live Statistics Endpoint: /stats returns verified counts', async () => {
+test('Public Live Statistics Endpoint: /stats returns verified counts', async () => {
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const address = server.address() as any;

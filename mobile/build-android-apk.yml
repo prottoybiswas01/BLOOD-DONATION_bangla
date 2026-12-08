@@ -1,3 +1,4 @@
+# Archived while Android releases are paused. Restore to .github/workflows to resume.
 name: Build Android APK
 
 on:

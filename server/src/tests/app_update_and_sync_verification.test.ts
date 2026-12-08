@@ -21,7 +21,7 @@ function createToken(user: { _id: string; phone?: string; role: string; assigned
   );
 }
 
-test('App Update, Version Checker & Live Data Synchronization Suite', async (t) => {
+test('Web and Android API compatibility', async (t) => {
   let isDbReady = isDatabaseConnected();
   if (!isDbReady) {
     isDbReady = await connectDB();
@@ -68,24 +68,8 @@ test('App Update, Version Checker & Live Data Synchronization Suite', async (t) 
     totalDonations: 4
   });
 
-  // Test 1: Latest Version & App Distribution Info Contract
-  await t.test('1. App Version Contract: /app/latest returns verified release metadata & permanent download link', async () => {
-    const res = await fetch(`${baseUrl}/app/latest`);
-    assert.equal(res.status, 200);
-    const data: any = await res.json();
-
-    assert.equal(data.success, true);
-    assert.equal(data.platform, 'android');
-    assert.equal(data.packageName, 'org.bloodbd.app');
-    assert.ok(data.latestVersion, 'Must return latestVersion');
-    assert.ok(data.versionCode >= 1, 'versionCode must be >= 1');
-    assert.ok(data.downloadUrl.startsWith('https://'), 'Download URL must be a secure HTTPS link');
-    assert.equal(typeof data.forceUpdate, 'boolean', 'forceUpdate must be a boolean');
-    assert.ok(data.releaseNotes && data.releaseNotes.length > 5, 'Must contain Bengali release notes');
-  });
-
-  // Test 2: Backward Compatibility with Old App Version (x-app-version: 1.0.0)
-  await t.test('2. Backward Compatibility: Old app client (v1.0.0) can post blood requests and read data without breaking', async () => {
+  // Test 1: Backward Compatibility with Old App Version (x-app-version: 1.0.0)
+  await t.test('1. Backward Compatibility: Old app client (v1.0.0) can post blood requests and read data without breaking', async () => {
     const uniquePatientName = `ফারহানা আক্তার_${Date.now()}`;
     // Old app payload sends legacy urgency level and omits optional hospitalAddress/upazila
     const legacyMobilePayload = {
@@ -123,8 +107,8 @@ test('App Update, Version Checker & Live Data Synchronization Suite', async (t) 
     assert.equal(postData.bloodRequest.upazila, 'dhaka', 'Backend must auto-default upazila');
   });
 
-  // Test 3: Live Data Retrieval without APK update
-  await t.test('3. Live Data Access: New blood request created from Web immediately appears in Mobile feed', async () => {
+  // Test 2: Live Data Retrieval without APK update
+  await t.test('2. Live Data Access: New blood request created from Web immediately appears in Mobile feed', async () => {
     const webPatientName = `নুরুল ইসলাম_${Date.now()}`;
     const webPayload = {
       patientName: webPatientName,
@@ -170,30 +154,6 @@ test('App Update, Version Checker & Live Data Synchronization Suite', async (t) 
     const foundInMobile = mobileData.requests.find((r: any) => r.publicId === createdId);
     assert.ok(foundInMobile, 'Request created on Website must be immediately visible to Mobile app without APK update');
     assert.equal(foundInMobile.patientName, webPatientName);
-  });
-
-  // Test 4: Version Comparison Logic (Unit & Integration verification)
-  await t.test('4. Version Comparison: Higher server versionCode signals update, same/lower suppresses prompt', async () => {
-    // Contract check from live endpoint
-    const res = await fetch(`${baseUrl}/app/latest`);
-    const serverRelease: any = await res.json();
-    assert.equal(typeof serverRelease.versionCode, 'number');
-
-    // Case A: Client is running Build 1, Server announces Build 2 -> Update prompt MUST be shown
-    const simulatedHigherServerBuild = 2;
-    const clientBuild1 = 1;
-    const shouldPromptA = simulatedHigherServerBuild > clientBuild1;
-    assert.equal(shouldPromptA, true, 'Build 1 app must be notified when Build 2 is published');
-
-    // Case B: Client is running Build 2, Server is on Build 2 -> Update prompt MUST NOT be shown
-    const clientBuild2 = 2;
-    const shouldPromptB = simulatedHigherServerBuild > clientBuild2;
-    assert.equal(shouldPromptB, false, 'Build 2 app must NOT be prompted when running latest Build 2');
-
-    // Case C: Client is ahead of server (development/prerelease) -> Update prompt MUST NOT be shown
-    const clientBuildAhead = 3;
-    const shouldPromptC = simulatedHigherServerBuild > clientBuildAhead;
-    assert.equal(shouldPromptC, false, 'Client ahead of server must not be prompted');
   });
 
   server.close();

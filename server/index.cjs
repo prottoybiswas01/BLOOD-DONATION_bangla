@@ -18991,14 +18991,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash2 = crypto4.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash2 = crypto3.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash2 + '"';
     }
@@ -21907,11 +21907,11 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports2) {
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto4.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto3.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports2.unsign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -21920,7 +21920,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto4.createHash("sha1").update(str).digest("hex");
+      return crypto3.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -23453,10 +23453,10 @@ var require_bson = __commonJS({
       return webByteUtils.fromNumberArray(Array.from({ length: byteLength }, () => Math.floor(Math.random() * 256)));
     }
     var webRandomBytes = (() => {
-      const { crypto: crypto4 } = globalThis;
-      if (crypto4 != null && typeof crypto4.getRandomValues === "function") {
+      const { crypto: crypto3 } = globalThis;
+      if (crypto3 != null && typeof crypto3.getRandomValues === "function") {
         return (byteLength) => {
-          return crypto4.getRandomValues(webByteUtils.allocate(byteLength));
+          return crypto3.getRandomValues(webByteUtils.allocate(byteLength));
         };
       } else {
         if (isReactNative()) {
@@ -29152,7 +29152,7 @@ var require_utils3 = __commonJS({
     exports2.decorateDecryptionResult = decorateDecryptionResult;
     exports2.addAbortListener = addAbortListener;
     exports2.abortable = abortable;
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     var fs_1 = require("fs");
     var http = require("http");
     var timers_1 = require("timers");
@@ -29308,7 +29308,7 @@ var require_utils3 = __commonJS({
       }
     }
     function uuidV4() {
-      const result = crypto4.randomBytes(16);
+      const result = crypto3.randomBytes(16);
       result[6] = result[6] & 15 | 64;
       result[8] = result[8] & 63 | 128;
       return result;
@@ -29892,7 +29892,7 @@ var require_utils3 = __commonJS({
     function squashError(_error) {
       return;
     }
-    exports2.randomBytes = (0, util_1.promisify)(crypto4.randomBytes);
+    exports2.randomBytes = (0, util_1.promisify)(crypto3.randomBytes);
     async function once(ee, name, options) {
       options?.signal?.throwIfAborted();
       const { promise, resolve, reject } = promiseWithResolvers();
@@ -39322,12 +39322,12 @@ var require_crypto_callbacks = __commonJS({
     exports2.sha256Hook = sha256Hook;
     exports2.makeHmacHook = makeHmacHook;
     exports2.signRsaSha256Hook = signRsaSha256Hook;
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     function makeAES256Hook(method, mode) {
       return function(key, iv, input, output) {
         let result;
         try {
-          const cipher = crypto4[method](mode, key, iv);
+          const cipher = crypto3[method](mode, key, iv);
           cipher.setAutoPadding(false);
           result = cipher.update(input);
           const final = cipher.final();
@@ -39343,7 +39343,7 @@ var require_crypto_callbacks = __commonJS({
     }
     function randomHook(buffer, count) {
       try {
-        crypto4.randomFillSync(buffer, 0, count);
+        crypto3.randomFillSync(buffer, 0, count);
       } catch (e) {
         return e;
       }
@@ -39352,7 +39352,7 @@ var require_crypto_callbacks = __commonJS({
     function sha256Hook(input, output) {
       let result;
       try {
-        result = crypto4.createHash("sha256").update(input).digest();
+        result = crypto3.createHash("sha256").update(input).digest();
       } catch (e) {
         return e;
       }
@@ -39363,7 +39363,7 @@ var require_crypto_callbacks = __commonJS({
       return (key, input, output) => {
         let result;
         try {
-          result = crypto4.createHmac(algorithm, key).update(input).digest();
+          result = crypto3.createHmac(algorithm, key).update(input).digest();
         } catch (e) {
           return e;
         }
@@ -39374,7 +39374,7 @@ var require_crypto_callbacks = __commonJS({
     function signRsaSha256Hook(key, input, output) {
       let result;
       try {
-        const signer = crypto4.createSign("sha256WithRSAEncryption");
+        const signer = crypto3.createSign("sha256WithRSAEncryption");
         const privateKey = Buffer.from(`-----BEGIN PRIVATE KEY-----
 ${key.toString("base64")}
 -----END PRIVATE KEY-----
@@ -48583,7 +48583,7 @@ var require_scram = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ScramSHA256 = exports2.ScramSHA1 = void 0;
     var saslprep_1 = require_node2();
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     var bson_1 = require_bson2();
     var error_1 = require_error();
     var utils_1 = require_utils3();
@@ -48736,9 +48736,9 @@ var require_scram = __commonJS({
       }
       let md5;
       try {
-        md5 = crypto4.createHash("md5");
+        md5 = crypto3.createHash("md5");
       } catch (err) {
-        if (crypto4.getFips()) {
+        if (crypto3.getFips()) {
           throw new Error("Auth mechanism SCRAM-SHA-1 is not supported in FIPS mode");
         }
         throw err;
@@ -48761,10 +48761,10 @@ var require_scram = __commonJS({
       return Buffer.from(res).toString("base64");
     }
     function H(method, text) {
-      return crypto4.createHash(method).update(text).digest();
+      return crypto3.createHash(method).update(text).digest();
     }
     function HMAC(method, key, text) {
-      return crypto4.createHmac(method, key).update(text).digest();
+      return crypto3.createHmac(method, key).update(text).digest();
     }
     var _hiCache = {};
     var _hiCacheCount = 0;
@@ -48781,7 +48781,7 @@ var require_scram = __commonJS({
       if (_hiCache[key] != null) {
         return _hiCache[key];
       }
-      const saltedData = crypto4.pbkdf2Sync(data, salt, iterations, hiLengthMap[cryptoMethod], cryptoMethod);
+      const saltedData = crypto3.pbkdf2Sync(data, salt, iterations, hiLengthMap[cryptoMethod], cryptoMethod);
       if (_hiCacheCount >= 200) {
         _hiCachePurge();
       }
@@ -48793,8 +48793,8 @@ var require_scram = __commonJS({
       if (lhs.length !== rhs.length) {
         return false;
       }
-      if (typeof crypto4.timingSafeEqual === "function") {
-        return crypto4.timingSafeEqual(lhs, rhs);
+      if (typeof crypto3.timingSafeEqual === "function") {
+        return crypto3.timingSafeEqual(lhs, rhs);
       }
       let result = 0;
       for (let i = 0; i < lhs.length; i++) {
@@ -89370,7 +89370,7 @@ var require_main = __commonJS({
     var fs = require("fs");
     var path2 = require("path");
     var os2 = require("os");
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
       "\u25C8 secrets for agents [www.dotenvx.com]",
@@ -89614,7 +89614,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto4.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto3.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -89933,14 +89933,14 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "node_modules/jwa/index.js"(exports2, module2) {
     var Buffer3 = require_safe_buffer().Buffer;
-    var crypto4 = require("crypto");
+    var crypto3 = require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util2 = require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto4.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto3.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
@@ -90030,17 +90030,17 @@ var require_jwa = __commonJS({
       return function sign(thing, secret) {
         checkIsSecretKey(secret);
         thing = normalizeInput(thing);
-        var hmac = crypto4.createHmac("sha" + bits, secret);
+        var hmac = crypto3.createHmac("sha" + bits, secret);
         var sig = (hmac.update(thing), hmac.digest("base64"));
         return fromBase64(sig);
       };
     }
     var bufferEqual;
-    var timingSafeEqual = "timingSafeEqual" in crypto4 ? function timingSafeEqual2(a, b) {
+    var timingSafeEqual = "timingSafeEqual" in crypto3 ? function timingSafeEqual2(a, b) {
       if (a.byteLength !== b.byteLength) {
         return false;
       }
-      return crypto4.timingSafeEqual(a, b);
+      return crypto3.timingSafeEqual(a, b);
     } : function timingSafeEqual2(a, b) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
@@ -90057,7 +90057,7 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto4.createSign("RSA-SHA" + bits);
+        var signer = crypto3.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase64(sig);
       };
@@ -90067,7 +90067,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto4.createVerify("RSA-SHA" + bits);
+        var verifier = crypto3.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -90076,11 +90076,11 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto4.createSign("RSA-SHA" + bits);
+        var signer = crypto3.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto4.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto4.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto3.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto3.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase64(sig);
       };
@@ -90090,12 +90090,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto4.createVerify("RSA-SHA" + bits);
+        var verifier = crypto3.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto4.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto4.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto3.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto3.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -99946,7 +99946,6 @@ var dataStore = new DataStore();
 var import_express = __toESM(require_express2());
 
 // src/controllers/authController.ts
-var import_node_crypto2 = __toESM(require("node:crypto"));
 var import_jsonwebtoken = __toESM(require_jsonwebtoken());
 
 // node_modules/zod/v3/external.js
@@ -103990,71 +103989,6 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// src/services/smsService.ts
-var MockSmsProvider = class {
-  name = "Mock/Development SMS Provider";
-  isAvailable() {
-    return ENV.NODE_ENV !== "production";
-  }
-  async sendOtp(phone, otp, purpose) {
-    if (ENV.NODE_ENV === "production") {
-      return {
-        success: false,
-        message: "Mock SMS provider is disabled in production environment."
-      };
-    }
-    console.log(`
-======================================================`);
-    console.log(`[DEV SMS SIMULATOR] To: ${phone} | Purpose: ${purpose}`);
-    console.log(`[DEV SMS SIMULATOR] Bangladesh Blood Donation OTP Code: ${otp}`);
-    console.log(`[DEV SMS SIMULATOR] (Valid for 5 minutes. Real SMS is not sent)`);
-    console.log(`======================================================
-`);
-    return {
-      success: true,
-      message: `[\u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09AE\u09C2\u09B2\u0995/Dev] \u0986\u09AA\u09A8\u09BE\u09B0 \u0993\u099F\u09BF\u09AA\u09BF \u0995\u09CB\u09A1 \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC\u09C7\u099B\u09C7 (${otp})\u0964 \u09B8\u09CD\u09A5\u09BE\u09A8\u09C0\u09AF\u09BC \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u099C\u09A8\u09CD\u09AF \u098F\u099F\u09BF \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8\u0964`,
-      devOtp: otp
-      // Returned in dev mode only for ease of testing in UI
-    };
-  }
-};
-var ProductionSmsProvider = class {
-  name = "Production Bangladesh Gateway (BulkSMSBD/Greenweb)";
-  isAvailable() {
-    return Boolean(ENV.SMS_API_KEY && ENV.SMS_PROVIDER !== "mock");
-  }
-  async sendOtp(phone, otp, purpose) {
-    if (!this.isAvailable()) {
-      return {
-        success: false,
-        message: "SMS Gateway is not configured. Please set SMS_API_KEY in environment settings."
-      };
-    }
-    console.log(`[SMS Gateway] Dispatched SMS to ${phone} via ${ENV.SMS_PROVIDER}`);
-    return {
-      success: true,
-      message: "\u0993\u099F\u09BF\u09AA\u09BF \u0995\u09CB\u09A1 \u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09CB\u09AC\u09BE\u0987\u09B2\u09C7 \u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7\u0964"
-    };
-  }
-};
-var SmsService = class {
-  static provider;
-  static getProvider() {
-    if (!this.provider) {
-      if (ENV.SMS_PROVIDER === "mock" || !ENV.SMS_API_KEY) {
-        this.provider = new MockSmsProvider();
-      } else {
-        this.provider = new ProductionSmsProvider();
-      }
-    }
-    return this.provider;
-  }
-  static async sendOtp(phone, otp, purpose) {
-    const provider = this.getProvider();
-    return provider.sendOtp(phone, otp, purpose);
-  }
-};
-
 // src/models/AuditLog.ts
 var import_mongoose17 = __toESM(require_mongoose2());
 var AuditLogSchema = new import_mongoose17.Schema(
@@ -104153,32 +104087,6 @@ function normalizePhone(raw) {
     return cleaned.substring(2);
   }
   return cleaned;
-}
-async function requestOtp(req, res) {
-  const { phone: rawPhone, purpose } = req.body;
-  const phone = normalizePhone(rawPhone);
-  const otpCode = import_node_crypto2.default.randomInt(1e5, 1e6).toString();
-  await dataStore.saveOtp(phone, otpCode, purpose);
-  const smsResult = await SmsService.sendOtp(phone, otpCode, purpose);
-  res.json({
-    success: true,
-    message: smsResult.message,
-    devOtp: ENV.NODE_ENV !== "production" ? smsResult.devOtp : void 0,
-    isMock: ENV.NODE_ENV !== "production" && ENV.SMS_PROVIDER === "mock"
-  });
-}
-async function verifyOtp(req, res) {
-  const { phone: rawPhone, otp, purpose } = req.body;
-  const phone = normalizePhone(rawPhone);
-  const verification = await dataStore.verifyOtp(phone, otp, purpose);
-  if (!verification.success) {
-    res.status(400).json({ success: false, message: verification.message });
-    return;
-  }
-  res.json({
-    success: true,
-    message: "\u09AE\u09CB\u09AC\u09BE\u0987\u09B2 \u09A8\u09AE\u09CD\u09AC\u09B0 \u09B8\u09AB\u09B2\u09AD\u09BE\u09AC\u09C7 \u09AF\u09BE\u099A\u09BE\u0987 \u0995\u09B0\u09BE \u09B9\u09AF\u09BC\u09C7\u099B\u09C7\u0964"
-  });
 }
 async function register(req, res) {
   const data = req.body;
@@ -104771,7 +104679,7 @@ function requireRoles(...roles) {
 
 // node_modules/express-rate-limit/dist/index.mjs
 var import_node_buffer = require("node:buffer");
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto2 = require("node:crypto");
 var import_node_net = require("node:net");
 var SUPPORTED_DRAFT_VERSIONS = [
   "draft-6",
@@ -104789,7 +104697,7 @@ var getResetSeconds = (resetTime, windowMs) => {
   return resetSeconds;
 };
 var getPartitionKey = (key) => {
-  const hash2 = (0, import_node_crypto3.createHash)("sha256");
+  const hash2 = (0, import_node_crypto2.createHash)("sha256");
   hash2.update(key);
   const partitionKey = hash2.digest("hex").slice(0, 12);
   return import_node_buffer.Buffer.from(partitionKey).toString("base64");
@@ -105579,8 +105487,6 @@ var contactRevealRateLimiter = lib_default({
 
 // src/routes/authRoutes.ts
 var router = (0, import_express.Router)();
-router.post("/request-otp", authRateLimiter, validateBody(RequestOtpSchema), requestOtp);
-router.post("/verify-otp", authRateLimiter, validateBody(VerifyOtpSchema), verifyOtp);
 router.post("/register", authRateLimiter, validateBody(RegisterSchema), register);
 router.post("/login", authRateLimiter, validateBody(LoginSchema), login);
 router.get("/me", requireAuth, getMe);
@@ -108135,28 +108041,6 @@ router16.get(["/stats", "/statistics", "/public/stats"], async (req, res) => {
     });
   }
 });
-var currentAppRelease = {
-  platform: "android",
-  packageName: "org.bloodbd.app",
-  latestVersion: process.env.LATEST_APP_VERSION || "1.0.0",
-  versionCode: parseInt(process.env.LATEST_APP_VERSION_CODE || "1", 10),
-  minSupportedVersion: process.env.MIN_SUPPORTED_APP_VERSION || "1.0.0",
-  forceUpdate: process.env.APP_FORCE_UPDATE === "true",
-  fileSizeMb: 60,
-  fileSizeBytes: 62911392,
-  releaseDate: "2026-11-02",
-  sha256Checksum: "3f4066c1ed0e29fa244c04bf597eb91bf3b653e785e73ff2b590d2aa23910ca2",
-  certificateSha256: "2A:52:02:9C:E4:F3:11:D2:11:F7:EB:E8:2A:0D:C5:D2:5B:38:CC:B3:EB:7B:B7:01:DD:72:55:74:26:86:99:FA",
-  downloadUrl: process.env.APP_DOWNLOAD_URL || "https://github.com/prottoybiswas01/BLOOD-DONATION_bangla/releases/download/v1.0.0/blood-donation-bangla.apk",
-  directDownloadPath: "/downloads/blood-donation-bangla.apk",
-  releaseNotes: process.env.APP_RELEASE_NOTES || "\u0985\u09AB\u09BF\u09B8\u09BF\u09DF\u09BE\u09B2 \u09B8\u09CD\u099F\u09CD\u09AF\u09BE\u09A8\u09CD\u09A1\u0985\u09CD\u09AF\u09BE\u09B2\u09CB\u09A8 \u09B0\u09BF\u09B2\u09BF\u099C \u09E7.\u09E6.\u09E6 (Build 1): \u09B8\u09AE\u09CD\u09AA\u09C2\u09B0\u09CD\u09A3 \u0985\u09AB\u09B2\u09BE\u0987\u09A8 \u0993 \u09AA\u09CD\u09B0\u09CB\u09A1\u09BE\u0995\u09B6\u09A8 \u09B0\u09C7\u09A1\u09BF\u0964"
-};
-router16.get(["/app/version", "/app/latest"], (req, res) => {
-  res.json({
-    success: true,
-    ...currentAppRelease
-  });
-});
 var routes_default = router16;
 
 // src/middleware/errorHandler.ts
@@ -108284,7 +108168,6 @@ async function bootstrap() {
     console.log(`\u{1F680} \u09B8\u09BE\u09B0\u09CD\u09AD\u09BE\u09B0 \u099A\u09BE\u09B2\u09C1 \u09B0\u09AF\u09BC\u09C7\u099B\u09C7: http://localhost:${port}`);
     console.log(`\u{1F4E1} API \u09AC\u09C7\u09B8 \u09AA\u09BE\u09A5: http://localhost:${port}/api/v1`);
     console.log(`\u{1F512} \u098F\u09A8\u09AD\u09BE\u09AF\u09BC\u09B0\u09A8\u09AE\u09C7\u09A8\u09CD\u099F: ${ENV.NODE_ENV}`);
-    console.log(`\u{1F4F1} SMS \u09AA\u09CD\u09B0\u09CB\u09AD\u09BE\u0987\u09A1\u09BE\u09B0: ${ENV.SMS_PROVIDER}`);
     console.log(`======================================================
 `);
   });

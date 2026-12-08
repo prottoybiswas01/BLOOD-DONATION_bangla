@@ -508,7 +508,7 @@ export const DonorRegister: React.FC = () => {
                   />
                   <label htmlFor="consentToShareContact" className="text-xs text-slate-700 leading-relaxed cursor-pointer">
                     <strong>জরুরি প্রয়োজনে আমার সাথে যোগাযোগের অনুমতি দিচ্ছি।</strong> <br />
-                    (আপনার ফোন নম্বর সরাসরি উন্মুক্ত থাকবে না; কেবল যাচাইকৃত ও অনুমোদিত রক্তপ্রত্যাশীদের দৈনিক সীমিত নিয়মে দেখার সুযোগ থাকবে)
+                    (আপনার সম্মতি থাকলে লগইন করা রক্তপ্রত্যাশীরা দৈনিক সীমার মধ্যে আপনার নম্বর দেখতে পারবেন)
                   </label>
                 </div>
               </div>

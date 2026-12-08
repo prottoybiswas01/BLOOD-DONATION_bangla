@@ -1,4 +1,6 @@
-# Android Application APK Distribution
+# Android Application APK Distribution (Paused)
+
+The web build does not serve the APK during the pause. The Android build workflow is archived beside this file.
 
 - **Application Name**: Bangladesh Blood Donation Platform (রক্তদান বাংলাদেশ)
 - **Package Identifier**: `org.bloodbd.app`

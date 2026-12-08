@@ -43,7 +43,7 @@ app.use(async (req, res, next) => {
   // Production write guard: prevent phantom in-memory writes when DB is disconnected
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase());
   const isProdMode = ENV.NODE_ENV === 'production' || Boolean(process.env.VERCEL) || Boolean(ENV.MONGO_URI);
-  if (isMutation && isProdMode && !isDatabaseConnected()) {
+  if ((isMutation || ENV.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) && isProdMode && !isDatabaseConnected() && !/\/(health|readiness)$/.test(req.path)) {
     return res.status(503).json({
       success: false,
       code: 'DATABASE_UNAVAILABLE',
@@ -72,13 +72,10 @@ app.use(cors({
     const allowed = [
       ENV.CLIENT_URL,
       ...ENV.ALLOWED_ORIGINS,
-      'http://localhost:3000',
-      'http://localhost:5173',
       'https://blood-donationbangla.vercel.app'
     ].filter(Boolean);
 
-    const isVercel = origin.endsWith('.vercel.app');
-    if (allowed.includes(origin) || isVercel) {
+    if (allowed.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error('CORS request blocked by security policy'), false);

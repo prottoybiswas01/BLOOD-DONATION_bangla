@@ -8,4 +8,5 @@
 - Treat existing credentials, passwords, contact details, and patient information as sensitive. Do not print them, commit them, or send them to third parties. Limit verification output to redacted metadata and aggregate counts.
 - Use existing environment configuration for approved database checks. Reuse the current connection when asked to leave it open. Never change connection settings or restart a running operational service without authorization.
 - Keep Android distribution/development and SMS/OTP integration disabled for the current release. Keep the website mobile-responsive.
+- Do not purchase domains, hosting, subscriptions or paid services. Work in a separate review worktree when operational processes are running.
 - Review authorization, administrator bootstrap, account recovery and patient privacy for changes that affect them. Rebuild the server bundle when TypeScript source changes. Report changed files, exact executed test outcomes, remaining risks and local commit hashes. Do not merge, push to master or deploy before owner approval.

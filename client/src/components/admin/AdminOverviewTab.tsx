@@ -56,10 +56,10 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
         <StatsCard
           title="মোট সদস্য"
           value={stats?.usersCount || users.length}
-          subtitle="যাচাইকৃত রেজিস্টার্ড"
+          subtitle="নিবন্ধিত সদস্য"
           icon={<Users className="w-5 h-5" />}
           iconColor="primary"
-          trend={{ value: '১২%', isPositive: true, text: 'এই মাসে বৃদ্ধি' }}
+
           onClick={() => onNavigateTab('users')}
         />
         <StatsCard
@@ -68,7 +68,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
           subtitle="রক্তদানের জন্য নিবন্ধিত"
           icon={<Heart className="w-5 h-5" />}
           iconColor="emerald"
-          trend={{ value: '১৮%', isPositive: true, text: 'সক্রিয় বৃদ্ধি' }}
+
           onClick={() => onNavigateTab('donors')}
         />
         <StatsCard

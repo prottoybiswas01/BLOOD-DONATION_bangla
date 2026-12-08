@@ -38,12 +38,12 @@ export const DonorRegister: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [bloodGroup, setBloodGroup] = useState<BloodGroup>('O+');
-  const [dateOfBirth, setDateOfBirth] = useState('2000-01-01');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | 'other' | 'unspecified'>('male');
   const [division, setDivision] = useState('dhaka');
   const [district, setDistrict] = useState('dhaka');
   const [upazila, setUpazila] = useState('');
-  const [consentToShareContact, setConsentToShareContact] = useState(true);
+  const [consentToShareContact, setConsentToShareContact] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   // Institution / Campus list

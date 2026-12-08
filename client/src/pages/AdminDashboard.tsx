@@ -645,26 +645,9 @@ export const AdminDashboard: React.FC = () => {
   const totalUserPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
   const paginatedUsers = filteredUsers.slice((userPage - 1) * itemsPerPage, userPage * itemsPerPage);
 
-  // Real or realistic distribution charts data
-  const bloodGroupChartData = [
-    { group: 'O+', count: 5 },
-    { group: 'A+', count: 3 },
-    { group: 'B+', count: 4 },
-    { group: 'AB+', count: 2 },
-    { group: 'O-', count: 1 },
-    { group: 'A-', count: 1 },
-    { group: 'B-', count: 1 },
-    { group: 'AB-', count: 0 },
-  ];
-
-  const trendChartData = [
-    { label: 'মে', value: 8 },
-    { label: 'জুন', value: 14 },
-    { label: 'জুলাই', value: 22 },
-    { label: 'আগস্ট', value: 35 },
-    { label: 'সেপ্টেম্বর', value: 48 },
-    { label: 'অক্টোবর', value: stats?.usersCount || 60 },
-  ];
+  // No estimated or sample statistics. Only use server-provided real aggregates.
+  const bloodGroupChartData: { group: string; count: number }[] = stats?.bloodGroupDistribution ?? [];
+  const trendChartData: { label: string; value: number }[] = stats?.registrationTrend ?? [];
 
   const statusSlices = [
     { label: 'সক্রিয় অ্যাকাউন্ট', value: users.length - blockedUsers.length, color: '#16865B' },

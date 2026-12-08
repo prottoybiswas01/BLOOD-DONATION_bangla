@@ -123,12 +123,16 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   // Age verification for donors (Minimum 18 years old)
   const isDonorRegistration = data.isDonor !== false && (data.role === 'MEMBER' || data.role === 'DONOR');
+  if (isDonorRegistration && (!data.dateOfBirth || !data.bloodGroup || !data.division || !data.district || !data.upazila)) {
+    res.status(400).json({ success: false, message: 'রক্তদাতার প্রকৃত জন্মতারিখ, রক্তের গ্রুপ ও অবস্থান প্রদান করুন।' });
+    return;
+  }
   if (isDonorRegistration && data.dateOfBirth) {
     const dob = new Date(data.dateOfBirth);
     const ageDiffMs = Date.now() - dob.getTime();
     const ageDate = new Date(ageDiffMs);
     const age = Math.abs(ageDate.getUTCFullYear() - 1970);
-    if (age < 18) {
+    if (!Number.isFinite(dob.getTime()) || dob > new Date() || age < 18) {
       res.status(400).json({
         success: false,
         message: 'রক্তদাতা হিসেবে নিবন্ধনের জন্য ন্যূনতম বয়স ১৮ বছর হওয়া বাধ্যতামূলক।'
@@ -139,7 +143,7 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   // Female donor privacy handling:
   // If female, consentToShareContact is true only if femalePublicPhoneConsent was explicitly checked
-  let finalConsent = data.consentToShareContact ?? true;
+  let finalConsent = data.consentToShareContact === true;
   if (data.gender === 'female') {
     finalConsent = data.femalePublicPhoneConsent === true;
   }
@@ -160,7 +164,7 @@ export async function register(req: Request, res: Response): Promise<void> {
     upazila: data.upazila,
     assignedInstitution: data.institutionId || undefined,
     isActive: true,
-    isPhoneVerified: true
+    isPhoneVerified: false
   });
 
   let donorProfile = null;
@@ -169,10 +173,10 @@ export async function register(req: Request, res: Response): Promise<void> {
       userId: newUser._id,
       displayName: data.name,
       bloodGroup: data.bloodGroup,
-      division: data.division || 'dhaka',
-      district: data.district || 'dhaka',
+      division: data.division!,
+      district: data.district!,
       upazila: data.upazila || '',
-      dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : new Date('2000-01-01'),
+      dateOfBirth: new Date(data.dateOfBirth!),
       gender: data.gender || 'unspecified',
       availabilityStatus: 'available',
       institutionId: data.institutionId || undefined,
@@ -190,7 +194,8 @@ export async function register(req: Request, res: Response): Promise<void> {
       name: newUser.name,
       assignedDivision: newUser.assignedDivision,
       assignedInstitution: newUser.assignedInstitution,
-      requirePasswordChangeAtFirstLogin: newUser.requirePasswordChangeAtFirstLogin
+      requirePasswordChangeAtFirstLogin: newUser.requirePasswordChangeAtFirstLogin,
+      tokenVersion: newUser.tokenVersion || 1
     },
     ENV.JWT_SECRET,
     { expiresIn: '7d' }

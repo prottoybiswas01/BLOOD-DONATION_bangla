@@ -234,43 +234,19 @@ export async function login(req: Request, res: Response): Promise<void> {
   const phone = normalizePhone(rawIdentifier);
 
   let user = phone ? await dataStore.findUserByPhone(phone) : undefined;
-  if (!user && rawIdentifier) {
-    user = await dataStore.findUserById(rawIdentifier) ||
-           dataStore.users.find(u => 
-             (u.phone && u.phone === rawIdentifier) ||
-             (u.email && u.email.toLowerCase() === rawIdentifier.toLowerCase()) ||
-             (u._id && u._id.toLowerCase() === rawIdentifier.toLowerCase()) ||
-             ((rawIdentifier.toLowerCase() === 'superadmin' || rawIdentifier.toLowerCase() === 'admin') && u.role === 'SUPER_ADMIN')
-           );
-
-    // If superadmin or admin requested but not loaded yet
-    if (!user && (
-      rawIdentifier.toLowerCase() === 'superadmin' || 
-      rawIdentifier.toLowerCase() === 'admin' || 
-      phone === '01700000000' || 
-      rawIdentifier === '01700000000' || 
-      rawIdentifier === 'usr_superadmin' ||
-      (ENV.SUPER_ADMIN_PHONE && (phone === ENV.SUPER_ADMIN_PHONE || rawIdentifier === ENV.SUPER_ADMIN_PHONE))
-    )) {
-      await dataStore.ensureSingleSuperAdmin();
-      user = dataStore.users.find(u => u._id === 'usr_superadmin' || u.role === 'SUPER_ADMIN');
-    }
-
-    if (!user && isDatabaseConnected()) {
-      try {
-        const doc = await UserModel.findOne({
-          $or: [
-            { _id: rawIdentifier },
-            { email: rawIdentifier.toLowerCase() },
-            { phone: rawIdentifier },
-            ...(phone ? [{ phone }] : [])
-          ]
-        }).lean();
-        if (doc) user = doc as any;
-      } catch (err: any) {
-        console.warn('[AuthController] Login lookup error:', err?.message);
-      }
-    }
+  if (!user && rawIdentifier && isDatabaseConnected()) {
+    const doc = await UserModel.findOne({
+      $or: [
+        { _id: rawIdentifier },
+        { email: rawIdentifier.toLowerCase() },
+        { phone: rawIdentifier },
+        ...(phone ? [{ phone }] : [])
+      ]
+    }).lean();
+    if (doc) user = doc as any;
+  }
+  if (!user && rawIdentifier && !isDatabaseConnected() && ENV.NODE_ENV !== 'production' && !ENV.MONGO_URI && !process.env.VERCEL) {
+    user = await dataStore.findUserById(rawIdentifier);
   }
 
   if (!user) {
@@ -297,14 +273,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  let isPasswordValid = bcrypt.compareSync(password, user.passwordHash);
-  // Authoritative runtime environment secret match for Super Admin
-  if (!isPasswordValid && user.role === 'SUPER_ADMIN' && ENV.SUPER_ADMIN_PASSWORD && password === ENV.SUPER_ADMIN_PASSWORD) {
-    isPasswordValid = true;
-    const newHash = bcrypt.hashSync(ENV.SUPER_ADMIN_PASSWORD, 10);
-    user.passwordHash = newHash;
-    dataStore.updateUser(user._id, { passwordHash: newHash }).catch(() => {});
-  }
+  const isPasswordValid = bcrypt.compareSync(password, user.passwordHash);
   if (!isPasswordValid) {
     res.status(401).json({
       success: false,

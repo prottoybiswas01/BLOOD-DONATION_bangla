@@ -1,0 +1,11 @@
+# Bangladesh Blood Donation Platform repository policy
+
+- Preserve all legitimate existing records. Never delete, reset, overwrite, migrate, or create an operational database without the owner’s explicit approval for the specific action. Verify the database identity and inspect its contents using approved, read-only access before proposing any operational database change.
+- Application databases in development, staging and production must contain real data only. Never generate demo or mock users, donors, blood requests, institutions, moderators, donations, histories, testimonials, points, achievements, rankings, activity or statistics.
+- Never invent dates of birth, locations, blood groups, contact details, verification status, clinical details or consent. Require genuine values where needed. Leave unknown optional values unset and default contact sharing to off.
+- MongoDB is authoritative in production. Display zero or an appropriate empty state when authoritative records are absent. Show an unavailable state when the query fails. Never substitute sample statistics or display invented growth figures.
+- Automated fixtures are permitted only in explicitly isolated, temporary test environments. Do not inherit operational database credentials in a test process or populate the operational website with fixtures. Verify isolation before starting tests that write or drop collections.
+- Treat existing credentials, passwords, contact details, and patient information as sensitive. Do not print them, commit them, or send them to third parties. Limit verification output to redacted metadata and aggregate counts.
+- Use existing environment configuration for approved database checks. Reuse the current connection when asked to leave it open. Never change connection settings or restart a running operational service without authorization.
+- Keep Android distribution/development and SMS/OTP integration disabled for the current release. Keep the website mobile-responsive.
+- Review authorization, administrator bootstrap, account recovery and patient privacy for changes that affect them. Rebuild the server bundle when TypeScript source changes. Report changed files, exact executed test outcomes, remaining risks and local commit hashes. Do not merge, push to master or deploy before owner approval.
